@@ -1,0 +1,11 @@
+{
+  "name": "haccp-no-nix",
+  "private": true,
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "bash -lc ./run.sh"
+  }
+}

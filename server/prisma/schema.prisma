@@ -1,0 +1,28 @@
+
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "sqlite"; url = env("DATABASE_URL") }
+
+model Tenant { id String @id @default(cuid()) name String @unique createdAt DateTime @default(now())
+  users User[] equipments Equipment[] poe POE[] poeRecords POERecord[] tempReadings TemperatureReading[] auditLogs AuditLog[] ncs NonConformity[] haccpPlans HACCPPlan[] }
+
+enum Role { AdminGlobal AdminResidencia Auditor JefeCocina MaestraA MaestroB Ayudante Nutricionista Enfermeria Mantenimiento }
+
+model User { id String @id @default(cuid()) email String @unique name String rut String? role Role passwordHash String tenantId String tenant Tenant @relation(fields:[tenantId],references:[id]) createdAt DateTime @default(now()) auditLogs AuditLog[] }
+
+model AuditLog { id String @id @default(cuid()) action String entity String entityId String? oldValue Json? newValue Json? ip String? userId String? user User? @relation(fields:[userId],references:[id]) tenantId String tenant Tenant @relation(fields:[tenantId],references:[id]) at DateTime @default(now()) }
+
+model Equipment { id String @id @default(cuid()) code String area String type String expectedMin Float expectedMax Float location String? tenantId String tenant Tenant @relation(fields:[tenantId],references:[id]) readings TemperatureReading[] @@index([tenantId]) }
+
+enum Shift { AM PM }
+
+model TemperatureReading { id String @id @default(cuid()) equipmentId String equipment Equipment @relation(fields:[equipmentId],references:[id]) takenAt DateTime @default(now()) shift Shift value Float outOfRange Boolean @default(false) action String? responsible String signatureHash String? tenantId String tenant Tenant @relation(fields:[tenantId],references:[id]) @@index([equipmentId]) @@index([tenantId]) }
+
+model POE { id String @id @default(cuid()) name String area String frequency String responsible String instruction String tenantId String tenant Tenant @relation(fields:[tenantId],references:[id]) records POERecord[] @@index([tenantId]) }
+
+model POERecord { id String @id @default(cuid()) poeId String poe POE @relation(fields:[poeId],references:[id]) date DateTime @default(now()) area String responsible String checklist Json notes String? signatureHash String? tenantId String tenant Tenant @relation(fields:[tenantId],references:[id]) @@index([tenantId]) }
+
+enum Criticality { BAJA MEDIA ALTA }
+
+model NonConformity { id String @id @default(cuid()) description String criticality Criticality cause String? corrective String? responsible String? dueDate DateTime? closedAt DateTime? verifiedBy String? tenantId String tenant Tenant @relation(fields:[tenantId],references:[id]) @@index([tenantId]) }
+
+model HACCPPlan { id String @id @default(cuid()) processName String hazards Json pcc Json limits Json monitoring Json corrective Json verification Json records Json tenantId String tenant Tenant @relation(fields:[tenantId],references:[id]) @@index([tenantId]) }
